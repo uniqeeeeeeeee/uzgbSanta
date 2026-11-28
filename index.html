@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Тайный Санта — вишлисты</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff7e3;--card:#fff;--text:#3b2417;--muted:#8a6b57;--line:#f0dcae;--red:#d62839;--red-d:#9d1c2a;--gold:#f6b73c;--brown:#b5651d;--green:#1d6b4f;--green-d:#14503b;--ok:#1d6b4f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15201b;--card:#21302a;--text:#f7f0dc;--muted:#bdb59d;--line:#35493f;--ok:#7fd1a8}}
+:root[data-theme="dark"]{--bg:#15201b;--card:#21302a;--text:#f7f0dc;--muted:#bdb59d;--line:#35493f;--ok:#7fd1a8}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 "Nunito",ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.hero{position:relative;overflow:hidden;background:var(--green);background-image:radial-gradient(circle at 12% 30%,rgba(255,255,255,.12) 0 18px,transparent 19px),radial-gradient(circle at 30% 80%,rgba(255,255,255,.1) 0 26px,transparent 27px),radial-gradient(circle at 55% 20%,rgba(255,255,255,.08) 0 14px,transparent 15px),radial-gradient(circle at 70% 75%,rgba(255,255,255,.1) 0 22px,transparent 23px);border-radius:0 0 36px 36px;color:#fff;padding:calc(28px + env(safe-area-inset-top,0px)) 20px 34px}
+.hero-in{max-width:1000px;margin:0 auto;position:relative;padding-right:130px;min-height:150px}
+.tag{display:inline-block;background:var(--gold);color:#5a2f0c;font-weight:800;font-size:.8rem;padding:3px 12px;border-radius:99px;letter-spacing:.03em}
+h1{font-size:2.3rem;line-height:1.1;margin:10px 0 8px;font-weight:900}
+.sub{margin:0;max-width:440px;opacity:.95}
+.sum{display:inline-block;margin-top:12px;background:#fff;color:var(--red);font-weight:900;padding:6px 14px;border-radius:14px;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.giraffe{position:absolute;right:-6px;bottom:-34px;width:120px;height:200px}
+.wrap{max-width:1000px;margin:0 auto;padding:22px 16px 48px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px}
+label{display:block;font-weight:800;margin:14px 0 5px}
+input,textarea{width:100%;font:inherit;color:var(--text);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:11px 14px}
+textarea{min-height:92px;resize:vertical}
+input:focus,textarea:focus{outline:3px solid var(--gold);outline-offset:0;border-color:var(--brown)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}
+button{font:inherit;font-weight:900;border:0;border-radius:99px;padding:13px 26px;cursor:pointer;background:var(--red);color:#fff;box-shadow:0 4px 0 var(--red-d);transition:transform .08s,box-shadow .08s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--red-d)}
+button:disabled{opacity:.6}
+.msg{color:var(--ok);font-weight:700}.msg.err{color:var(--red)}
+h2{font-size:1.4rem;font-weight:900;margin:30px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.w{position:relative;overflow:hidden}
+.w::after{content:"";position:absolute;right:-14px;top:-14px;width:64px;height:64px;border-radius:50%;background:var(--brown);opacity:.13}
+.hd{display:flex;align-items:center;gap:10px}
+.av{flex:none;width:42px;height:42px;border-radius:50%;background:var(--gold);color:#5a2f0c;border:2px solid var(--brown);display:grid;place-items:center;font-weight:900;font-size:1.1rem}
+.w h3{margin:0;font-size:1.15rem;font-weight:900;overflow-wrap:anywhere}
+.w .k{display:inline-block;margin-top:12px;font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--brown);background:rgba(246,183,60,.22);padding:1px 9px;border-radius:99px}
+.w p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.w a{color:var(--red);font-weight:700}
+.me{border-color:var(--red)}
+.empty,.note{color:var(--muted)}
+#done{font-weight:700;border-color:var(--green)}
+@media (max-width:560px){h1{font-size:1.8rem}.hero-in{padding-right:96px}.giraffe{width:96px;height:160px;bottom:-30px}}
+@media (min-width:700px){.two{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.hero{padding-top:calc(44px + env(safe-area-inset-top,0px))}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-in">
+    <span class="tag">🎁 Новый год</span>
+    <h1>Тайный Санта</h1>
+    <p class="sub">Заполните свой вишлист — все участники смогут его прочитать.</p>
+    <span class="sum">Минимальная сумма подарка — 200 000 сум</span>
+    <svg class="giraffe" viewBox="0 0 120 200" aria-hidden="true">
+      <g stroke="#8a4b1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M42 200 L49 62 Q60 52 72 62 L84 200Z" fill="#f6b73c"/>
+        <ellipse cx="80" cy="46" rx="7" ry="10" fill="#f6b73c" transform="rotate(35 80 46)"/>
+        <ellipse cx="60" cy="48" rx="20" ry="15" fill="#f6b73c"/>
+        <ellipse cx="44" cy="56" rx="12" ry="9" fill="#fbd27a"/>
+        <path d="M40 36 Q58 -2 88 22 Q74 24 72 36 Z" fill="#d62839"/>
+        <rect x="38" y="33" width="36" height="8" rx="4" fill="#fff"/>
+        <circle cx="88" cy="21" r="7" fill="#fff"/>
+      </g>
+      <circle cx="62" cy="46" r="3.2" fill="#3b2417"/>
+      <circle cx="39" cy="54" r="1.8" fill="#3b2417"/>
+      <path d="M44 63 Q48 66 53 62" fill="none" stroke="#3b2417" stroke-width="2" stroke-linecap="round"/>
+      <g fill="#b5651d">
+        <circle cx="58" cy="82" r="6"/><circle cx="71" cy="104" r="7"/><circle cx="57" cy="128" r="8"/><circle cx="73" cy="152" r="8"/><circle cx="58" cy="178" r="9"/>
+      </g>
+    </svg>
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="notice" class="card note" hidden></div>
+
+  <div id="done" class="card" hidden>✅ Ваш вишлист сохранён. Заполнить повторно или изменить его нельзя — если нужна правка, напишите организатору.</div>
+
+  <form id="f" class="card" onsubmit="return false" hidden>
+    <label for="name" style="margin-top:0">Ваше имя *</label>
+    <input id="name" maxlength="60" autocomplete="name">
+    <label for="wants">Что бы вы хотели получить *</label>
+    <textarea id="wants" maxlength="1500" placeholder="Идеи подарков, хобби, любимые вещи…"></textarea>
+    <label for="links">Ссылки на желаемое</label>
+    <textarea id="links" maxlength="1500" placeholder="Каждая ссылка с новой строки"></textarea>
+    <label for="no">Чего не дарить</label>
+    <textarea id="no" maxlength="800"></textarea>
+    <div class="row">
+      <button id="save" type="button">Сохранить вишлист</button>
+      <span id="status" class="msg"></span>
+    </div>
+    <p class="note" style="margin:12px 0 0;font-size:.9rem">Заполняйте вишлист с одного устройства: анкета привязана к браузеру.</p>
+  </form>
+
+  <h2>Вишлисты участников <span id="count" class="note"></span></h2>
+  <div id="list" class="grid"><p class="empty">Загрузка…</p></div>
+</div>
+
+<script type="module">
+// ====== ВСТАВЬТЕ СЮДА СВОЙ firebaseConfig (см. инструкцию) ======
+const firebaseConfig = {
+  apiKey: "AIzaSyAWodzGGSQCjjxxjeLWVSROtz5M0A2-wr8",
+  authDomain: "santa-91381.firebaseapp.com",
+  projectId: "santa-91381",
+  storageBucket: "santa-91381.firebasestorage.app",
+  messagingSenderId: "759458311071",
+  appId: "1:759458311071:web:e4071ba930444287caabaa"
+};
+// ================================================================
+
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,signInAnonymously,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getFirestore,collection,doc,setDoc,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const $=id=>document.getElementById(id);
+const FIELDS=[["wants","Хочу"],["links","Ссылки"],["no","Не дарить"]];
+let myId=null,loaded=false,hasMine=false,started=false,db=null;
+
+function showNotice(t){const n=$("notice");n.hidden=false;n.textContent=t}
+function status(t,err){const s=$("status");s.textContent=t;s.className="msg"+(err?" err":"")}
+
+function addText(el,text){
+  text.split(/(\s+)/).forEach(tok=>{
+    if(/^https:\/\/\S+$/.test(tok)){
+      const a=document.createElement("a");a.href=tok;a.target="_blank";a.rel="noopener noreferrer";a.textContent=tok;el.appendChild(a);
+    }else el.appendChild(document.createTextNode(tok));
+  });
+}
+
+function render(docs){
+  const list=$("list");list.textContent="";
+  $("count").textContent=docs.length?"("+docs.length+")":"";
+  if(!docs.length){const p=document.createElement("p");p.className="empty";p.textContent="Пока никто не заполнил вишлист. Будьте первым!";list.appendChild(p);return}
+  docs.sort((a,b)=>(a.id===myId?-1:b.id===myId?1:0)||String(a.d.name||"").localeCompare(String(b.d.name||""),"ru"));
+  docs.forEach(x=>{
+    const c=document.createElement("div");c.className="card w"+(x.id===myId?" me":"");
+    const hd=document.createElement("div");hd.className="hd";
+    const nm=String(x.d.name||"").trim();
+    const av=document.createElement("div");av.className="av";av.textContent=(nm.charAt(0)||"🎁").toUpperCase();
+    const h=document.createElement("h3");h.textContent=(nm||"Без имени")+(x.id===myId?" (вы)":"");
+    hd.appendChild(av);hd.appendChild(h);c.appendChild(hd);
+    FIELDS.forEach(f=>{
+      const v=String(x.d[f[0]]||"").trim();if(!v)return;
+      const k=document.createElement("div");k.className="k";k.textContent=f[1];
+      const p=document.createElement("p");addText(p,v);
+      c.appendChild(k);c.appendChild(p);
+    });
+    list.appendChild(c);
+  });
+}
+
+function start(){
+  if(started)return;started=true;
+  const timer=setTimeout(()=>showNotice("Данные загружаются дольше обычного. Проверьте соединение."),10000);
+  onSnapshot(collection(db,"wishes"),snap=>{
+    clearTimeout(timer);$("notice").hidden=true;
+    const out=[];snap.forEach(s=>out.push({id:s.id,d:s.data()}));
+    loaded=true;hasMine=out.some(x=>x.id===myId);
+    $("f").hidden=hasMine;$("done").hidden=!hasMine;
+    render(out);
+  },()=>{clearTimeout(timer);showNotice("Не удалось загрузить вишлисты. Обновите страницу.")});
+}
+
+async function init(){
+  if(!firebaseConfig.apiKey||firebaseConfig.apiKey.indexOf("ВСТАВЬТЕ")===0){
+    $("list").textContent="";
+    showNotice("Сайт ещё не подключён к базе данных: впишите firebaseConfig в начале файла index.html.");
+    return;
+  }
+  try{
+    const app=initializeApp(firebaseConfig);
+    const auth=getAuth(app);db=getFirestore(app);
+    onAuthStateChanged(auth,u=>{if(u){myId=u.uid;start()}});
+    await signInAnonymously(auth);
+  }catch(e){
+    $("list").textContent="";
+    showNotice("Не удалось подключиться. Проверьте настройки Firebase (анонимный вход включён? домен добавлен?).");
+    return;
+  }
+
+  $("save").onclick=async()=>{
+    const name=$("name").value.trim(),wants=$("wants").value.trim();
+    if(!name||!wants){status("Укажите имя и что вы хотите",true);return}
+    if(!myId||!loaded){status("Подождите, данные ещё загружаются",true);return}
+    if(hasMine){status("Вы уже заполнили вишлист",true);return}
+    if(!confirm("Сохранить вишлист? Потом изменить его будет нельзя."))return;
+    $("save").disabled=true;status("Сохраняем…");
+    try{
+      await setDoc(doc(db,"wishes",myId),{name,wants,links:$("links").value.trim(),no:$("no").value.trim(),created:serverTimestamp()});
+      status("Сохранено ✓");
+    }catch(e){
+      status(e&&e.code==="permission-denied"?"Вы уже заполнили вишлист":"Не удалось сохранить. Попробуйте ещё раз",true);
+    }
+    $("save").disabled=false;
+  };
+}
+init();
+</script>
+</body>
+</html>
