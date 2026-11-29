@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d6b4f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Тайный Санта — вишлисты</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,15 +52,44 @@ h2{font-size:1.4rem;font-weight:900;margin:30px 0 14px}
 #done{font-weight:700;border-color:var(--green)}
 @media (max-width:560px){h1{font-size:1.8rem}.hero-in{padding-right:96px}.giraffe{width:96px;height:160px;bottom:-30px}}
 @media (min-width:700px){.two{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.hero{padding-top:calc(44px + env(safe-area-inset-top,0px))}}
+
+.giraffe{cursor:pointer;transform-origin:50% 100%;animation:sway 4s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+.giraffe:hover{animation-duration:1.2s}
+#eye{transform-box:fill-box;transform-origin:center;transition:transform .15s}
+.giraffe:hover #eye{transform:scaleY(.12)}
+.bubble{position:absolute;right:112px;top:6px;max-width:170px;background:#fff;color:#3b2417;font-weight:800;font-size:.9rem;padding:8px 12px;border-radius:14px;box-shadow:0 3px 0 rgba(0,0,0,.18);opacity:0;transform:translateY(6px) scale(.95);transition:.2s;pointer-events:none;z-index:3}
+.bubble.show{opacity:1;transform:none}
+.bubble::after{content:"";position:absolute;right:-6px;top:14px;border:7px solid transparent;border-left-color:#fff;border-right:0}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20;display:none}
+@media (max-width:560px){.bubble{right:86px;top:0;max-width:140px;font-size:.8rem}}
+@media (prefers-reduced-motion:reduce){.giraffe{animation:none}}
+
+.hero{padding-top:calc(48px + env(safe-area-inset-top,0px))}
+@media (min-width:700px){.hero{padding-top:calc(62px + env(safe-area-inset-top,0px))}}
+.garland{position:absolute;top:env(safe-area-inset-top,0px);left:0;width:100%;height:46px;pointer-events:none;z-index:2}
+.bl{color:var(--c);animation:twinkle 1.8s ease-in-out infinite}
+.bl .g{fill:currentColor;filter:drop-shadow(0 0 4px currentColor)}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.4}}
+.toprow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lang{display:inline-flex;background:rgba(255,255,255,.18);border-radius:99px;padding:2px}
+.lang button{padding:3px 12px;font-size:.8rem;background:transparent;box-shadow:none;color:#fff;border-radius:99px}
+.lang button.on{background:#fff;color:var(--green)}
+.fab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;flex-direction:column;gap:10px}
+.fab button{padding:0;width:46px;height:46px;font-size:1.3rem;background:var(--card);color:var(--text);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.fab button.off{opacity:.55;filter:grayscale(1)}
+@media (prefers-reduced-motion:reduce){.bl{animation:none}}
 </style>
 </head>
 <body>
 <header class="hero">
+  <div class="garland" id="garland"></div>
   <div class="hero-in">
-    <span class="tag">🎁 Новый год</span>
-    <h1>Тайный Санта</h1>
-    <p class="sub">Заполните свой вишлист — все участники смогут его прочитать.</p>
-    <span class="sum">Минимальная сумма подарка — 200 000 сум</span>
+    <div class="toprow"><span class="tag" data-i="tag">🎁 Новый год</span><span class="lang"><button type="button" data-l="ru">RU</button><button type="button" data-l="uz">UZ</button></span></div>
+    <h1 data-i="h1">Тайный Санта</h1>
+    <p class="sub" data-i="sub">Заполните свой вишлист — все участники смогут его прочитать.</p>
+    <span class="sum" data-i="sum">Минимальная сумма подарка — 200 000 сум</span>
+    <div class="bubble" id="bubble" role="status"></div>
     <svg class="giraffe" viewBox="0 0 120 200" aria-hidden="true">
       <g stroke="#8a4b1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
         <path d="M42 200 L49 62 Q60 52 72 62 L84 200Z" fill="#f6b73c"/>
@@ -67,7 +100,7 @@ h2{font-size:1.4rem;font-weight:900;margin:30px 0 14px}
         <rect x="38" y="33" width="36" height="8" rx="4" fill="#fff"/>
         <circle cx="88" cy="21" r="7" fill="#fff"/>
       </g>
-      <circle cx="62" cy="46" r="3.2" fill="#3b2417"/>
+      <circle id="eye" cx="62" cy="46" r="3.2" fill="#3b2417"/>
       <circle cx="39" cy="54" r="1.8" fill="#3b2417"/>
       <path d="M44 63 Q48 66 53 62" fill="none" stroke="#3b2417" stroke-width="2" stroke-linecap="round"/>
       <g fill="#b5651d">
@@ -76,30 +109,35 @@ h2{font-size:1.4rem;font-weight:900;margin:30px 0 14px}
     </svg>
   </div>
 </header>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="fab">
+  <button id="lightBtn" type="button" data-t="tLights">💡</button>
+  <button id="snowBtn" type="button" data-t="tSnow">❄️</button>
+</div>
 
 <div class="wrap">
   <div id="notice" class="card note" hidden></div>
 
-  <div id="done" class="card" hidden>✅ Ваш вишлист сохранён. Заполнить повторно или изменить его нельзя — если нужна правка, напишите организатору.</div>
+  <div id="done" class="card" data-i="done" hidden>✅ Ваш вишлист сохранён. Заполнить повторно или изменить его нельзя — если нужна правка, напишите организатору.</div>
 
   <form id="f" class="card" onsubmit="return false" hidden>
-    <label for="name" style="margin-top:0">Ваше имя *</label>
+    <label for="name" style="margin-top:0" data-i="lName">Ваше имя *</label>
     <input id="name" maxlength="60" autocomplete="name">
-    <label for="wants">Что бы вы хотели получить *</label>
-    <textarea id="wants" maxlength="1500" placeholder="Идеи подарков, хобби, любимые вещи…"></textarea>
-    <label for="links">Ссылки на желаемое</label>
-    <textarea id="links" maxlength="1500" placeholder="Каждая ссылка с новой строки"></textarea>
-    <label for="no">Чего не дарить</label>
+    <label for="wants" data-i="lWants">Что бы вы хотели получить *</label>
+    <textarea id="wants" maxlength="1500" data-ph="phWants" placeholder="Идеи подарков, хобби, любимые вещи…"></textarea>
+    <label for="links" data-i="lLinks">Ссылки на желаемое</label>
+    <textarea id="links" maxlength="1500" data-ph="phLinks" placeholder="Каждая ссылка с новой строки"></textarea>
+    <label for="no" data-i="lNo">Чего не дарить</label>
     <textarea id="no" maxlength="800"></textarea>
     <div class="row">
-      <button id="save" type="button">Сохранить вишлист</button>
+      <button id="save" type="button" data-i="save">Сохранить вишлист</button>
       <span id="status" class="msg"></span>
     </div>
-    <p class="note" style="margin:12px 0 0;font-size:.9rem">Заполняйте вишлист с одного устройства: анкета привязана к браузеру.</p>
+    <p class="note" style="margin:12px 0 0;font-size:.9rem" data-i="hint">Заполняйте вишлист с одного устройства: анкета привязана к браузеру.</p>
   </form>
 
-  <h2>Вишлисты участников <span id="count" class="note"></span></h2>
-  <div id="list" class="grid"><p class="empty">Загрузка…</p></div>
+  <h2><span data-i="h2">Вишлисты участников</span> <span id="count" class="note"></span></h2>
+  <div id="list" class="grid"><p class="empty" data-i="loading">Загрузка…</p></div>
 </div>
 
 <script type="module">
@@ -119,11 +157,49 @@ import {getAuth,signInAnonymously,onAuthStateChanged} from "https://www.gstatic.
 import {getFirestore,collection,doc,setDoc,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const $=id=>document.getElementById(id);
-const FIELDS=[["wants","Хочу"],["links","Ссылки"],["no","Не дарить"]];
-let myId=null,loaded=false,hasMine=false,started=false,db=null;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
-function showNotice(t){const n=$("notice");n.hidden=false;n.textContent=t}
+const I18N={
+ru:{tag:"🎁 Новый год",h1:"Тайный Санта",sub:"Заполните свой вишлист — все участники смогут его прочитать.",sum:"Минимальная сумма подарка — 200 000 сум",
+done:"✅ Ваш вишлист сохранён. Заполнить повторно или изменить его нельзя — если нужна правка, напишите организатору.",
+lName:"Ваше имя *",lWants:"Что бы вы хотели получить *",phWants:"Идеи подарков, хобби, любимые вещи…",lLinks:"Ссылки на желаемое",phLinks:"Каждая ссылка с новой строки",lNo:"Чего не дарить",
+save:"Сохранить вишлист",hint:"Заполняйте вишлист с одного устройства: анкета привязана к браузеру.",h2:"Вишлисты участников",loading:"Загрузка…",
+empty:"Пока никто не заполнил вишлист. Будьте первым!",fWants:"Хочу",fLinks:"Ссылки",fNo:"Не дарить",you:"(вы)",noname:"Без имени",
+nCfg:"Сайт ещё не подключён к базе данных: впишите firebaseConfig в начале файла index.html.",nConn:"Не удалось подключиться. Проверьте настройки Firebase (анонимный вход включён? домен добавлен?).",
+nSlow:"Данные загружаются дольше обычного. Проверьте соединение.",nLoad:"Не удалось загрузить вишлисты. Обновите страницу.",
+sFill:"Укажите имя и что вы хотите",sWait:"Подождите, данные ещё загружаются",sHave:"Вы уже заполнили вишлист",confirm:"Сохранить вишлист? Потом изменить его будет нельзя.",
+saving:"Сохраняем…",saved:"Сохранено ✓",sFail:"Не удалось сохранить. Попробуйте ещё раз",thanks:"Спасибо! Жду подарков 🎁",
+p1:"Хо-хо-хо! 🎄",p2:"Заполни вишлист! 🎁",p3:"Я слежу за подарками 👀",p4:"С Новым годом! ✨",tSnow:"Снег",tLights:"Гирлянда"},
+uz:{tag:"🎁 Yangi yil",h1:"Maxfiy Santa",sub:"Istaklar ro‘yxatingizni to‘ldiring — barcha ishtirokchilar uni o‘qiy oladi.",sum:"Sovg‘aning minimal narxi — 200 000 so‘m",
+done:"✅ Istaklar ro‘yxatingiz saqlandi. Uni qayta to‘ldirib yoki o‘zgartirib bo‘lmaydi — tuzatish kerak bo‘lsa, tashkilotchiga yozing.",
+lName:"Ismingiz *",lWants:"Nima olishni istardingiz *",phWants:"Sovg‘a g‘oyalari, qiziqishlar, yoqtirgan narsalar…",lLinks:"Xohlagan narsalaringiz havolalari",phLinks:"Har bir havola yangi qatordan",lNo:"Nima sovg‘a qilinmasin",
+save:"Ro‘yxatni saqlash",hint:"Bitta qurilmadan to‘ldiring: anketa brauzerga bog‘langan.",h2:"Ishtirokchilar istaklari",loading:"Yuklanmoqda…",
+empty:"Hozircha hech kim to‘ldirmagan. Birinchi bo‘ling!",fWants:"Istayman",fLinks:"Havolalar",fNo:"Sovg‘a qilmang",you:"(siz)",noname:"Ismsiz",
+nCfg:"Sayt hali ma’lumotlar bazasiga ulanmagan: index.html boshidagi firebaseConfig ni to‘ldiring.",nConn:"Ulanib bo‘lmadi. Firebase sozlamalarini tekshiring (anonim kirish yoqilganmi? domen qo‘shilganmi?).",
+nSlow:"Ma’lumotlar odatdagidan uzoqroq yuklanmoqda. Internetni tekshiring.",nLoad:"Ro‘yxatlarni yuklab bo‘lmadi. Sahifani yangilang.",
+sFill:"Ism va xohlagan narsangizni kiriting",sWait:"Kuting, ma’lumotlar yuklanmoqda",sHave:"Siz allaqachon to‘ldirgansiz",confirm:"Saqlansinmi? Keyin o‘zgartirib bo‘lmaydi.",
+saving:"Saqlanmoqda…",saved:"Saqlandi ✓",sFail:"Saqlab bo‘lmadi. Qayta urinib ko‘ring",thanks:"Rahmat! Sovg‘alarni kutaman 🎁",
+p1:"Ho-ho-ho! 🎄",p2:"Istaklaringni yoz! 🎁",p3:"Sovg‘alarni kuzatib turibman 👀",p4:"Yangi yil bilan! ✨",tSnow:"Qor",tLights:"Girlyanda"}
+};
+let LANG="ru";
+const T=(k,a)=>{const v=I18N[LANG][k];return typeof v==="function"?v(a):v};
+const FIELDS=[["wants","fWants"],["links","fLinks"],["no","fNo"]];
+let myId=null,loaded=false,hasMine=false,started=false,db=null,lastDocs=[],noticeKey=null;
+
+function showNotice(k){noticeKey=k;const n=$("notice");n.hidden=false;n.textContent=T(k)}
+function hideNotice(){noticeKey=null;$("notice").hidden=true}
 function status(t,err){const s=$("status");s.textContent=t;s.className="msg"+(err?" err":"")}
+
+function applyLang(){
+  document.documentElement.lang=LANG;
+  document.querySelectorAll("[data-i]").forEach(e=>{e.textContent=T(e.dataset.i)});
+  document.querySelectorAll("[data-ph]").forEach(e=>{e.placeholder=T(e.dataset.ph)});
+  document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("on",b.dataset.l===LANG));
+  document.querySelectorAll(".fab button").forEach(b=>{const x=T(b.dataset.t);b.title=x;b.setAttribute("aria-label",x)});
+  if(noticeKey)showNotice(noticeKey);
+  if(loaded)render(lastDocs);
+}
+document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{LANG=b.dataset.l;store.set("lang",LANG);applyLang()});
 
 function addText(el,text){
   text.split(/(\s+)/).forEach(tok=>{
@@ -136,18 +212,18 @@ function addText(el,text){
 function render(docs){
   const list=$("list");list.textContent="";
   $("count").textContent=docs.length?"("+docs.length+")":"";
-  if(!docs.length){const p=document.createElement("p");p.className="empty";p.textContent="Пока никто не заполнил вишлист. Будьте первым!";list.appendChild(p);return}
-  docs.sort((a,b)=>(a.id===myId?-1:b.id===myId?1:0)||String(a.d.name||"").localeCompare(String(b.d.name||""),"ru"));
+  docs.sort((a,b)=>(a.id===myId?-1:b.id===myId?1:0)||String(a.d.name||"").localeCompare(String(b.d.name||""),LANG));
+  if(!docs.length){const p=document.createElement("p");p.className="empty";p.textContent=T("empty");list.appendChild(p);return}
   docs.forEach(x=>{
     const c=document.createElement("div");c.className="card w"+(x.id===myId?" me":"");
     const hd=document.createElement("div");hd.className="hd";
     const nm=String(x.d.name||"").trim();
     const av=document.createElement("div");av.className="av";av.textContent=(nm.charAt(0)||"🎁").toUpperCase();
-    const h=document.createElement("h3");h.textContent=(nm||"Без имени")+(x.id===myId?" (вы)":"");
+    const h=document.createElement("h3");h.textContent=(nm||T("noname"))+(x.id===myId?" "+T("you"):"");
     hd.appendChild(av);hd.appendChild(h);c.appendChild(hd);
     FIELDS.forEach(f=>{
       const v=String(x.d[f[0]]||"").trim();if(!v)return;
-      const k=document.createElement("div");k.className="k";k.textContent=f[1];
+      const k=document.createElement("div");k.className="k";k.textContent=T(f[1]);
       const p=document.createElement("p");addText(p,v);
       c.appendChild(k);c.appendChild(p);
     });
@@ -155,23 +231,70 @@ function render(docs){
   });
 }
 
+// ===== снег =====
+const cv=$("snow"),cx=cv.getContext("2d");let flakes=[],snowOn=false,raf=0,W=0,H=0;
+function sizeSnow(){const d=window.devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+function mk(){return{x:Math.random()*W,y:Math.random()*H,r:1.5+Math.random()*3,s:.4+Math.random()*1.1,d:Math.random()*6.28}}
+function tick(){
+  cx.clearRect(0,0,W,H);
+  const dark=matchMedia("(prefers-color-scheme: dark)").matches;
+  cx.fillStyle="rgba(255,255,255,.95)";
+  cx.shadowColor=dark?"rgba(0,0,0,0)":"rgba(70,110,150,.55)";cx.shadowBlur=dark?0:4;
+  for(const f of flakes){
+    f.y+=f.s;f.d+=.01;f.x+=Math.sin(f.d)*.4;
+    if(f.y>H+5){f.y=-5;f.x=Math.random()*W}
+    cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.283);cx.fill();
+  }
+  raf=requestAnimationFrame(tick);
+}
+function setSnow(on){
+  snowOn=on;cancelAnimationFrame(raf);
+  $("snowBtn").classList.toggle("off",!on);
+  if(on){sizeSnow();flakes=Array.from({length:Math.min(90,Math.round(innerWidth/12))},mk);cv.style.display="block";tick()}
+  else{cv.style.display="none";cx.clearRect(0,0,W,H)}
+  store.set("snow",on?"1":"0");
+}
+
+// ===== гирлянда =====
+function drawGarland(){
+  const w=innerWidth,n=Math.max(4,Math.round(w/90)),st=w/n,SAG=24;
+  const COL=["#ff5c5c","#ffd23f","#5ee08f","#5aa9ff","#ff8ad8"];
+  let wire="M0 3",b="",k=0;
+  for(let i=0;i<n;i++){
+    const x0=i*st;wire+=" Q"+(x0+st/2)+" "+(SAG+3)+" "+(x0+st)+" 3";
+    [.14,.5,.86].forEach(t=>{
+      const x=x0+t*st,y=(1-t)*(1-t)*3+2*(1-t)*t*(SAG+3)+t*t*3,c=COL[k%COL.length],dl=((k*.23)%1.8).toFixed(2);
+      const body=k%3===2
+        ?'<path class="g" d="M0 5 l2.2 5 5.2.5 -4 3.6 1.2 5.3 -4.6 -2.8 -4.6 2.8 1.2 -5.3 -4 -3.6 5.2 -.5z"/>'
+        :'<path class="g" d="M-4 5 Q-7 14 0 17.5 Q7 14 4 5Z"/><ellipse cx="-1.7" cy="10" rx="1" ry="2.4" fill="#fff" opacity=".65"/>';
+      b+='<g class="bl" style="--c:'+c+';animation-delay:'+dl+'s" transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+')"><rect x="-2.5" y="0" width="5" height="5" rx="1" fill="#b9c2c9"/>'+body+'</g>';
+      k++;
+    });
+  }
+  $("garland").innerHTML='<svg width="'+w+'" height="46" viewBox="0 0 '+w+' 46" aria-hidden="true"><path d="'+wire+'" fill="none" stroke="#0b2f23" stroke-width="2"/>'+b+'</svg>';
+}
+function setLights(on){$("garland").style.display=on?"":"none";$("lightBtn").classList.toggle("off",!on);store.set("lights",on?"1":"0")}
+
+// ===== жираф =====
+let bt=0;
+function say(t,ms){const b=$("bubble");b.textContent=t;b.classList.add("show");clearTimeout(bt);bt=setTimeout(()=>b.classList.remove("show"),ms||2600)}
+document.querySelector(".giraffe").addEventListener("click",()=>say(T("p"+(1+Math.floor(Math.random()*4)))));
+
 function start(){
   if(started)return;started=true;
-  const timer=setTimeout(()=>showNotice("Данные загружаются дольше обычного. Проверьте соединение."),10000);
+  const timer=setTimeout(()=>showNotice("nSlow"),10000);
   onSnapshot(collection(db,"wishes"),snap=>{
-    clearTimeout(timer);$("notice").hidden=true;
+    clearTimeout(timer);hideNotice();
     const out=[];snap.forEach(s=>out.push({id:s.id,d:s.data()}));
-    loaded=true;hasMine=out.some(x=>x.id===myId);
+    loaded=true;hasMine=out.some(x=>x.id===myId);lastDocs=out;
     $("f").hidden=hasMine;$("done").hidden=!hasMine;
     render(out);
-  },()=>{clearTimeout(timer);showNotice("Не удалось загрузить вишлисты. Обновите страницу.")});
+  },()=>{clearTimeout(timer);showNotice("nLoad")});
 }
 
 async function init(){
   if(!firebaseConfig.apiKey||firebaseConfig.apiKey.indexOf("ВСТАВЬТЕ")===0){
-    $("list").textContent="";
-    showNotice("Сайт ещё не подключён к базе данных: впишите firebaseConfig в начале файла index.html.");
-    return;
+    $("list").textContent="";showNotice("nCfg");return;
   }
   try{
     const app=initializeApp(firebaseConfig);
@@ -179,27 +302,34 @@ async function init(){
     onAuthStateChanged(auth,u=>{if(u){myId=u.uid;start()}});
     await signInAnonymously(auth);
   }catch(e){
-    $("list").textContent="";
-    showNotice("Не удалось подключиться. Проверьте настройки Firebase (анонимный вход включён? домен добавлен?).");
-    return;
+    $("list").textContent="";showNotice("nConn");return;
   }
-
   $("save").onclick=async()=>{
     const name=$("name").value.trim(),wants=$("wants").value.trim();
-    if(!name||!wants){status("Укажите имя и что вы хотите",true);return}
-    if(!myId||!loaded){status("Подождите, данные ещё загружаются",true);return}
-    if(hasMine){status("Вы уже заполнили вишлист",true);return}
-    if(!confirm("Сохранить вишлист? Потом изменить его будет нельзя."))return;
-    $("save").disabled=true;status("Сохраняем…");
+    if(!name||!wants){status(T("sFill"),true);return}
+    if(!myId||!loaded){status(T("sWait"),true);return}
+    if(hasMine){status(T("sHave"),true);return}
+    if(!confirm(T("confirm")))return;
+    $("save").disabled=true;status(T("saving"));
     try{
       await setDoc(doc(db,"wishes",myId),{name,wants,links:$("links").value.trim(),no:$("no").value.trim(),created:serverTimestamp()});
-      status("Сохранено ✓");
+      status(T("saved"));say(T("thanks"),4000);
     }catch(e){
-      status(e&&e.code==="permission-denied"?"Вы уже заполнили вишлист":"Не удалось сохранить. Попробуйте ещё раз",true);
+      status(e&&e.code==="permission-denied"?T("sHave"):T("sFail"),true);
     }
     $("save").disabled=false;
   };
 }
+
+LANG=store.get("lang")||((navigator.language||"").toLowerCase().indexOf("uz")===0?"uz":"ru");
+const sn=store.get("snow");
+setSnow(sn==="1"||(sn===null&&!matchMedia("(prefers-reduced-motion: reduce)").matches));
+setLights(store.get("lights")!=="0");
+$("snowBtn").onclick=()=>setSnow(!snowOn);
+$("lightBtn").onclick=()=>setLights($("garland").style.display==="none");
+drawGarland();
+addEventListener("resize",()=>{drawGarland();if(snowOn)sizeSnow()});
+applyLang();
 init();
 </script>
 </body>
