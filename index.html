@@ -42,7 +42,7 @@ h2{font-size:1.4rem;font-weight:900;margin:30px 0 14px}
 .w{position:relative;overflow:hidden}
 .w::after{content:"";position:absolute;right:-14px;top:-14px;width:64px;height:64px;border-radius:50%;background:var(--brown);opacity:.13}
 .hd{display:flex;align-items:center;gap:10px}
-.av{flex:none;width:42px;height:42px;border-radius:50%;background:var(--gold);color:#5a2f0c;border:2px solid var(--brown);display:grid;place-items:center;font-weight:900;font-size:1.1rem}
+.av{overflow:hidden;flex:none;width:42px;height:42px;border-radius:50%;background:var(--gold);color:#5a2f0c;border:2px solid var(--brown);display:grid;place-items:center;font-weight:900;font-size:1.1rem}
 .w h3{margin:0;font-size:1.15rem;font-weight:900;overflow-wrap:anywhere}
 .w .k{display:inline-block;margin-top:12px;font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--brown);background:rgba(246,183,60,.22);padding:1px 9px;border-radius:99px}
 .w p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -79,6 +79,7 @@ h2{font-size:1.4rem;font-weight:900;margin:30px 0 14px}
 .fab button{padding:0;width:46px;height:46px;font-size:1.3rem;background:var(--card);color:var(--text);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
 .fab button.off{opacity:.55;filter:grayscale(1)}
 @media (prefers-reduced-motion:reduce){.bl{animation:none}}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
 </style>
 </head>
 <body>
@@ -183,6 +184,19 @@ p1:"Ho-ho-ho! 🎄",p2:"Istaklaringni yoz! 🎁",p3:"Sovg‘alarni kuzatib turib
 };
 let LANG="ru";
 const T=(k,a)=>{const v=I18N[LANG][k];return typeof v==="function"?v(a):v};
+// ====== АВАТАРКИ: имя участника (как на сайте) -> файл фото ======
+// Загрузите фото в репозиторий рядом с index.html и добавьте строку, например:
+//   "Гавхар": "gavhar.jpg",
+const AVATARS = {
+	"Гавхар": "gavhar.jpg",
+	"Комила (кол центр)": "komila.jpg"
+	"Muslim": "muslim.jpg"
+	"CEO": "fayz.jpg"
+	
+};
+// ==================================================================
+const normName=n=>String(n||"").toLowerCase().replace(/\s+/g," ").trim();
+const AVMAP={};Object.keys(AVATARS).forEach(k=>{AVMAP[normName(k)]=AVATARS[k]});
 const FIELDS=[["wants","fWants"],["links","fLinks"],["no","fNo"]];
 let myId=null,loaded=false,hasMine=false,started=false,db=null,lastDocs=[],noticeKey=null;
 
@@ -218,7 +232,9 @@ function render(docs){
     const c=document.createElement("div");c.className="card w"+(x.id===myId?" me":"");
     const hd=document.createElement("div");hd.className="hd";
     const nm=String(x.d.name||"").trim();
-    const av=document.createElement("div");av.className="av";av.textContent=(nm.charAt(0)||"🎁").toUpperCase();
+    const av=document.createElement("div");av.className="av";const letter=(nm.charAt(0)||"🎁").toUpperCase(),photo=AVMAP[normName(nm)];
+    av.textContent=letter;
+    if(photo){const im=document.createElement("img");im.alt="";im.loading="lazy";im.src=photo;im.onload=()=>{av.textContent="";av.appendChild(im)};}
     const h=document.createElement("h3");h.textContent=(nm||T("noname"))+(x.id===myId?" "+T("you"):"");
     hd.appendChild(av);hd.appendChild(h);c.appendChild(hd);
     FIELDS.forEach(f=>{
