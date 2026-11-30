@@ -188,11 +188,10 @@ const T=(k,a)=>{const v=I18N[LANG][k];return typeof v==="function"?v(a):v};
 // Загрузите фото в репозиторий рядом с index.html и добавьте строку, например:
 //   "Гавхар": "gavhar.jpg",
 const AVATARS = {
-	"Гавхар": "gavhar.jpg",
-	"Комила (кол центр)": "komila.jpg",
-	"Muslim": "muslim.jpg",
-	"CEO": "fayz.jpg"
-	
+  "Гавхар": "gavhar.jpg",
+  "Комила (кол центр)": "komila.jpg",
+  "Muslim": "muslim.jpg",
+  "CEO": "fayz.jpg"
 };
 // ==================================================================
 const normName=n=>String(n||"").toLowerCase().replace(/\s+/g," ").trim();
@@ -234,7 +233,7 @@ function render(docs){
     const nm=String(x.d.name||"").trim();
     const av=document.createElement("div");av.className="av";const letter=(nm.charAt(0)||"🎁").toUpperCase(),photo=AVMAP[normName(nm)];
     av.textContent=letter;
-    if(photo){const im=document.createElement("img");im.alt="";im.loading="lazy";im.src=photo;im.onload=()=>{av.textContent="";av.appendChild(im)};}
+    if(photo){const im=document.createElement("img");im.alt="";im.src=photo;im.onload=()=>{av.textContent="";av.appendChild(im)};}
     const h=document.createElement("h3");h.textContent=(nm||T("noname"))+(x.id===myId?" "+T("you"):"");
     hd.appendChild(av);hd.appendChild(h);c.appendChild(hd);
     FIELDS.forEach(f=>{
