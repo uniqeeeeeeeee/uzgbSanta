@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1d6b4f">
+<script>try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -12,8 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fff7e3;--card:#fff;--text:#3b2417;--muted:#8a6b57;--line:#f0dcae;--red:#d62839;--red-d:#9d1c2a;--gold:#f6b73c;--brown:#b5651d;--green:#1d6b4f;--green-d:#14503b;--ok:#1d6b4f;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#fff7e3;--card:#fff;--text:#3b2417;--muted:#8a6b57;--line:#f0dcae;--red:#d62839;--red-d:#9d1c2a;--gold:#f6b73c;--brown:#b5651d;--green:#1d6b4f;--green-d:#14503b;--ok:#1d6b4f}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15201b;--card:#21302a;--text:#f7f0dc;--muted:#bdb59d;--line:#35493f;--ok:#7fd1a8}}
 :root[data-theme="dark"]{--bg:#15201b;--card:#21302a;--text:#f7f0dc;--muted:#bdb59d;--line:#35493f;--ok:#7fd1a8}
 *{box-sizing:border-box}
@@ -26,7 +26,7 @@ h1{font-size:2.3rem;line-height:1.1;margin:10px 0 8px;font-weight:900}
 .sub{margin:0;max-width:440px;opacity:.95}
 .sum{display:inline-block;margin-top:12px;background:#fff;color:var(--red);font-weight:900;padding:6px 14px;border-radius:14px;box-shadow:0 3px 0 rgba(0,0,0,.18)}
 .giraffe{position:absolute;right:-6px;bottom:-34px;width:120px;height:200px}
-.wrap{max-width:1000px;margin:0 auto;padding:22px 16px 48px}
+.wrap{max-width:1000px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-right,0px)) calc(48px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px}
 label{display:block;font-weight:800;margin:14px 0 5px}
 input,textarea{width:100%;font:inherit;color:var(--text);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:11px 14px}
@@ -80,6 +80,36 @@ h2{font-size:1.4rem;font-weight:900;margin:30px 0 14px}
 .fab button.off{opacity:.55;filter:grayscale(1)}
 @media (prefers-reduced-motion:reduce){.bl{animation:none}}
 .av img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* ===== v2: фокус, скелетоны, анимации, окно, офлайн ===== */
+:root{--shine:rgba(255,255,255,.7)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--shine:rgba(255,255,255,.09)}}
+:root[data-theme="dark"]{--shine:rgba(255,255,255,.09)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.ghost{background:transparent;color:var(--text);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+button.ghost:active{box-shadow:0 1px 0 var(--line)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sk-c,.sk-l{display:block;background:linear-gradient(90deg,var(--line) 25%,var(--shine) 50%,var(--line) 75%);background-size:200% 100%;animation:shim 1.3s linear infinite;border-radius:99px}
+.sk-c{width:42px;height:42px;flex:none}
+.sk-l{height:12px;margin-top:10px}
+@keyframes shim{from{background-position:200% 0}to{background-position:-200% 0}}
+.w.pop{animation:pop .55s cubic-bezier(.2,.9,.3,1.15) backwards;animation-delay:var(--d,0s)}
+.w.fresh{animation:pop .55s cubic-bezier(.2,.9,.3,1.15) backwards,glow 2.4s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.96) rotate(-1deg)}}
+@keyframes glow{0%{box-shadow:0 0 0 0 rgba(246,183,60,.85)}100%{box-shadow:0 0 0 16px rgba(246,183,60,0)}}
+.dlg{border:0;padding:0;background:transparent;width:calc(100% - 32px);max-width:380px;color:var(--text);overflow:visible}
+.dlg::backdrop{background:rgba(12,32,24,.6);backdrop-filter:blur(3px)}
+.dlg[open]{animation:dlgin .28s cubic-bezier(.2,.9,.3,1.25)}
+@keyframes dlgin{from{opacity:0;transform:translateY(18px) scale(.92)}}
+.dlg-box{background:var(--card);border:2px solid var(--line);border-radius:26px;padding:26px 22px 20px;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.14)}
+.dlg-ico{font-size:2.8rem;line-height:1;display:inline-block;animation:wob 1.8s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) translateY(-3px)}}
+.dlg h3{margin:12px 0 6px;font-size:1.35rem;font-weight:900}
+.dlg p{margin:0;color:var(--muted)}
+.dlg-row{display:flex;gap:10px;margin-top:20px}
+.dlg-row button{flex:1;padding:12px 10px}
+.offline{border-color:var(--gold);font-weight:700}
+@media (prefers-reduced-motion:reduce){.w.pop,.w.fresh,.sk-c,.sk-l,.dlg[open],.dlg-ico{animation:none}}
 </style>
 </head>
 <body>
@@ -114,9 +144,11 @@ h2{font-size:1.4rem;font-weight:900;margin:30px 0 14px}
 <div class="fab">
   <button id="lightBtn" type="button" data-t="tLights">💡</button>
   <button id="snowBtn" type="button" data-t="tSnow">❄️</button>
+  <button id="themeBtn" type="button">🌙</button>
 </div>
 
 <div class="wrap">
+  <div id="offline" class="card offline" data-i="offBar" role="status" hidden>📡 Нет интернета — показаны последние сохранённые данные.</div>
   <div id="notice" class="card note" hidden></div>
 
   <div id="done" class="card" data-i="done" hidden>✅ Ваш вишлист сохранён. Заполнить повторно или изменить его нельзя — если нужна правка, напишите организатору.</div>
@@ -138,8 +170,17 @@ h2{font-size:1.4rem;font-weight:900;margin:30px 0 14px}
   </form>
 
   <h2><span data-i="h2">Вишлисты участников</span> <span id="count" class="note"></span></h2>
-  <div id="list" class="grid"><p class="empty" data-i="loading">Загрузка…</p></div>
+  <div id="list" class="grid" aria-busy="true"><div class="card sk" aria-hidden="true"><div class="hd"><i class="sk-c"></i><i class="sk-l" style="width:50%;margin:0"></i></div><i class="sk-l" style="width:28%;margin-top:16px"></i><i class="sk-l"></i><i class="sk-l" style="width:78%"></i></div><div class="card sk" aria-hidden="true"><div class="hd"><i class="sk-c"></i><i class="sk-l" style="width:50%;margin:0"></i></div><i class="sk-l" style="width:28%;margin-top:16px"></i><i class="sk-l"></i><i class="sk-l" style="width:78%"></i></div><div class="card sk" aria-hidden="true"><div class="hd"><i class="sk-c"></i><i class="sk-l" style="width:50%;margin:0"></i></div><i class="sk-l" style="width:28%;margin-top:16px"></i><i class="sk-l"></i><i class="sk-l" style="width:78%"></i></div><span class="sr" data-i="loading">Загрузка…</span></div>
 </div>
+
+<dialog id="dlg" class="dlg" aria-labelledby="dlgT">
+  <div class="dlg-box">
+    <div class="dlg-ico" aria-hidden="true">🎁</div>
+    <h3 id="dlgT" data-i="cTitle">Всё верно?</h3>
+    <p data-i="cText">Проверьте имя и текст: потом изменить вишлист будет нельзя.</p>
+    <div class="dlg-row"><button type="button" class="ghost" id="dlgNo" data-i="cancel">Отмена</button><button type="button" id="dlgYes" data-i="cYes">Да, сохранить</button></div>
+  </div>
+</dialog>
 
 <script type="module">
 // ====== ВСТАВЬТЕ СЮДА СВОЙ firebaseConfig (см. инструкцию) ======
@@ -155,7 +196,7 @@ const firebaseConfig = {
 
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,signInAnonymously,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {getFirestore,collection,doc,setDoc,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -170,7 +211,12 @@ nCfg:"Сайт ещё не подключён к базе данных: впиш
 nSlow:"Данные загружаются дольше обычного. Проверьте соединение.",nLoad:"Не удалось загрузить вишлисты. Обновите страницу.",
 sFill:"Укажите имя и что вы хотите",sWait:"Подождите, данные ещё загружаются",sHave:"Вы уже заполнили вишлист",confirm:"Сохранить вишлист? Потом изменить его будет нельзя.",
 saving:"Сохраняем…",saved:"Сохранено ✓",sFail:"Не удалось сохранить. Попробуйте ещё раз",thanks:"Спасибо! Жду подарков 🎁",
-p1:"Хо-хо-хо! 🎄",p2:"Заполни вишлист! 🎁",p3:"Я слежу за подарками 👀",p4:"С Новым годом! ✨",tSnow:"Снег",tLights:"Гирлянда"},
+p1:"Хо-хо-хо! 🎄",p2:"Заполни вишлист! 🎁",p3:"Я слежу за подарками 👀",p4:"С Новым годом! ✨",tSnow:"Снег",tLights:"Гирлянда",tDark:"Тёмная тема",tLight:"Светлая тема",
+cTitle:"Всё верно?",cText:"Проверьте имя и текст: потом изменить вишлист будет нельзя.",cYes:"Да, сохранить",cancel:"Отмена",
+sOff:"Нет интернета. Подключитесь и попробуйте снова",offBar:"📡 Нет интернета — показаны последние сохранённые данные.",
+P:["Хо-хо-хо! 🎄","Я слежу за подарками 👀","С Новым годом! ✨","Читай вишлисты внимательно 🔍","Мандарины уже купили? 🍊","Подарок — это внимание 💚","Помни про 200 000 сум 😉","Никому не говори, кому ты дар  ишь! 🤫"],
+pHello:"Привет! Я Жираф-Санта 🦒",pFill:"Заполни вишлист! 🎁",pMine:"Твой вишлист уже у меня 👍",pTickle:"Эй, щекотно! 😄",pNight:"Не пора ли спать? 😴",pNY:"С Новым годом! 🥳 Понравились подарки?",
+pDays:n=>"До Нового года — "+n+" "+ruPl(n)+" 🎄",pSoon:n=>n<=1?"Новый год уже сегодня! 🎆":"Осталось "+n+" "+ruPl(n)+"! Пора за подарками 🎁",pCount:n=>"Вишлистов уже: "+n+" 🎁"},
 uz:{tag:"🎁 Yangi yil",h1:"Maxfiy Santa",sub:"Istaklar ro‘yxatingizni to‘ldiring — barcha ishtirokchilar uni o‘qiy oladi.",sum:"Sovg‘aning minimal narxi — 200 000 so‘m",
 done:"✅ Istaklar ro‘yxatingiz saqlandi. Uni qayta to‘ldirib yoki o‘zgartirib bo‘lmaydi — tuzatish kerak bo‘lsa, tashkilotchiga yozing.",
 lName:"Ismingiz *",lWants:"Nima olishni istardingiz *",phWants:"Sovg‘a g‘oyalari, qiziqishlar, yoqtirgan narsalar…",lLinks:"Xohlagan narsalaringiz havolalari",phLinks:"Har bir havola yangi qatordan",lNo:"Nima sovg‘a qilinmasin",
@@ -180,7 +226,12 @@ nCfg:"Sayt hali ma’lumotlar bazasiga ulanmagan: index.html boshidagi firebaseC
 nSlow:"Ma’lumotlar odatdagidan uzoqroq yuklanmoqda. Internetni tekshiring.",nLoad:"Ro‘yxatlarni yuklab bo‘lmadi. Sahifani yangilang.",
 sFill:"Ism va xohlagan narsangizni kiriting",sWait:"Kuting, ma’lumotlar yuklanmoqda",sHave:"Siz allaqachon to‘ldirgansiz",confirm:"Saqlansinmi? Keyin o‘zgartirib bo‘lmaydi.",
 saving:"Saqlanmoqda…",saved:"Saqlandi ✓",sFail:"Saqlab bo‘lmadi. Qayta urinib ko‘ring",thanks:"Rahmat! Sovg‘alarni kutaman 🎁",
-p1:"Ho-ho-ho! 🎄",p2:"Istaklaringni yoz! 🎁",p3:"Sovg‘alarni kuzatib turibman 👀",p4:"Yangi yil bilan! ✨",tSnow:"Qor",tLights:"Girlyanda"}
+p1:"Ho-ho-ho! 🎄",p2:"Istaklaringni yoz! 🎁",p3:"Sovg‘alarni kuzatib turibman 👀",p4:"Yangi yil bilan! ✨",tSnow:"Qor",tLights:"Girlyanda",tDark:"Tungi rejim",tLight:"Kunduzgi rejim",
+cTitle:"Hammasi to‘g‘rimi?",cText:"Ism va matnni tekshiring: keyin ro‘yxatni o‘zgartirib bo‘lmaydi.",cYes:"Ha, saqlash",cancel:"Bekor qilish",
+sOff:"Internet yo‘q. Ulanib, qayta urinib ko‘ring",offBar:"📡 Internet yo‘q — oxirgi saqlangan ma’lumotlar ko‘rsatilmoqda.",
+P:["Ho-ho-ho! 🎄","Sovg‘alarni kuzatib turibman 👀","Yangi yil bilan! ✨","Ro‘yxatlarni diqqat bilan o‘qing 🔍","Mandarin oldingizmi? 🍊","Sovg‘a — bu e’tibor 💚","200 000 so‘mni unutmang 😉","Kimga sovg‘a qilishingizni hech kimga aytmang! 🤫"],
+pHello:"Salom! Men Jirafa-Santaman 🦒",pFill:"Istaklaringni yoz! 🎁",pMine:"Ro‘yxatingiz menda 👍",pTickle:"Voy, qitiqlayapti! 😄",pNight:"Uxlash vaqti emasmi? 😴",pNY:"Yangi yil bilan! 🥳 Sovg‘alar yoqdimi?",
+pDays:n=>"Yangi yilgacha — "+n+" kun 🎄",pSoon:n=>n<=1?"Yangi yil bugun! 🎆":"Yangi yilgacha "+n+" kun qoldi! Sovg‘a olish vaqti 🎁",pCount:n=>"Istaklar ro‘yxati: "+n+" 🎁"}
 };
 let LANG="ru";
 const T=(k,a)=>{const v=I18N[LANG][k];return typeof v==="function"?v(a):v};
@@ -198,7 +249,8 @@ const AVATARS = {
 const normName=n=>String(n||"").toLowerCase().replace(/\s+/g," ").trim();
 const AVMAP={};Object.keys(AVATARS).forEach(k=>{AVMAP[normName(k)]=AVATARS[k]});
 const FIELDS=[["wants","fWants"],["links","fLinks"],["no","fNo"]];
-let myId=null,loaded=false,hasMine=false,started=false,db=null,lastDocs=[],noticeKey=null;
+let myId=null,loaded=false,hasMine=false,started=false,db=null,lastDocs=[],noticeKey=null,greeted=false,rendered=false;
+const seen=new Set();
 
 function showNotice(k){noticeKey=k;const n=$("notice");n.hidden=false;n.textContent=T(k)}
 function hideNotice(){noticeKey=null;$("notice").hidden=true}
@@ -209,7 +261,8 @@ function applyLang(){
   document.querySelectorAll("[data-i]").forEach(e=>{e.textContent=T(e.dataset.i)});
   document.querySelectorAll("[data-ph]").forEach(e=>{e.placeholder=T(e.dataset.ph)});
   document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("on",b.dataset.l===LANG));
-  document.querySelectorAll(".fab button").forEach(b=>{const x=T(b.dataset.t);b.title=x;b.setAttribute("aria-label",x)});
+  document.querySelectorAll(".fab button[data-t]").forEach(b=>{const x=T(b.dataset.t);b.title=x;b.setAttribute("aria-label",x)});
+  updThemeBtn();
   if(noticeKey)showNotice(noticeKey);
   if(loaded)render(lastDocs);
 }
@@ -227,9 +280,10 @@ function render(docs){
   const list=$("list");list.textContent="";
   $("count").textContent=docs.length?"("+docs.length+")":"";
   docs.sort((a,b)=>(a.id===myId?-1:b.id===myId?1:0)||String(a.d.name||"").localeCompare(String(b.d.name||""),LANG));
-  if(!docs.length){const p=document.createElement("p");p.className="empty";p.textContent=T("empty");list.appendChild(p);return}
-  docs.forEach(x=>{
+  if(!docs.length){const p=document.createElement("p");p.className="empty";p.textContent=T("empty");list.appendChild(p);rendered=true;return}
+  docs.forEach((x,i)=>{
     const c=document.createElement("div");c.className="card w"+(x.id===myId?" me":"");
+    if(!seen.has(x.id)){c.classList.add("pop");if(rendered)c.classList.add("fresh");else c.style.setProperty("--d",Math.min(i*.06,.6).toFixed(2)+"s")}
     const hd=document.createElement("div");hd.className="hd";
     const nm=String(x.d.name||"").trim();
     const av=document.createElement("div");av.className="av";const letter=(nm.charAt(0)||"🎁").toUpperCase(),photo=AVMAP[normName(nm)];
@@ -243,8 +297,9 @@ function render(docs){
       const p=document.createElement("p");addText(p,v);
       c.appendChild(k);c.appendChild(p);
     });
-    list.appendChild(c);
+    list.appendChild(c);seen.add(x.id);
   });
+  rendered=true;
 }
 
 // ===== снег =====
@@ -253,7 +308,7 @@ function sizeSnow(){const d=window.devicePixelRatio||1;W=innerWidth;H=innerHeigh
 function mk(){return{x:Math.random()*W,y:Math.random()*H,r:1.5+Math.random()*3,s:.4+Math.random()*1.1,d:Math.random()*6.28}}
 function tick(){
   cx.clearRect(0,0,W,H);
-  const dark=matchMedia("(prefers-color-scheme: dark)").matches;
+  const dark=isDark();
   cx.fillStyle="rgba(255,255,255,.95)";
   cx.shadowColor=dark?"rgba(0,0,0,0)":"rgba(70,110,150,.55)";cx.shadowBlur=dark?0:4;
   for(const f of flakes){
@@ -294,7 +349,48 @@ function setLights(on){$("garland").style.display=on?"":"none";$("lightBtn").cla
 // ===== жираф =====
 let bt=0;
 function say(t,ms){const b=$("bubble");b.textContent=t;b.classList.add("show");clearTimeout(bt);bt=setTimeout(()=>b.classList.remove("show"),ms||2600)}
-document.querySelector(".giraffe").addEventListener("click",()=>say(T("p"+(1+Math.floor(Math.random()*4)))));
+function ruPl(n){const a=n%10,b=n%100;return a===1&&b!==11?"день":(a>=2&&a<=4&&(b<12||b>14))?"дня":"дней"}
+function daysToNY(){const n=new Date();return Math.ceil((new Date(n.getFullYear()+1,0,1)-n)/864e5)}
+function pool(){
+  const P=[...I18N[LANG].P],n=new Date(),d=daysToNY();
+  if(n.getMonth()===0&&n.getDate()<=10)P.push(T("pNY"),T("pNY"));
+  else if(d<=3)P.push(T("pSoon",d),T("pSoon",d));
+  else if(d<=31)P.push(T("pDays",d));
+  if(loaded&&lastDocs.length)P.push(T("pCount",lastDocs.length));
+  if(loaded)P.push(hasMine?T("pMine"):T("pFill"),hasMine?T("pMine"):T("pFill"));
+  if(n.getHours()>=22||n.getHours()<5)P.push(T("pNight"));
+  return P;
+}
+let lastSay="",clicks=[];
+document.querySelector(".giraffe").addEventListener("click",()=>{
+  const now=Date.now();clicks=clicks.filter(t=>now-t<3000);clicks.push(now);
+  if(clicks.length>=5){clicks=[];say(T("pTickle"));return}
+  const P=pool().filter(x=>x!==lastSay),t=P[Math.floor(Math.random()*P.length)];
+  lastSay=t;say(t);
+});
+
+// ===== тема =====
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches};
+function updThemeBtn(){const b=$("themeBtn"),x=T(isDark()?"tLight":"tDark");b.textContent=isDark()?"☀️":"🌙";b.title=x;b.setAttribute("aria-label",x)}
+$("themeBtn").onclick=()=>{const t=isDark()?"light":"dark";document.documentElement.dataset.theme=t;store.set("theme",t);updThemeBtn()};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",updThemeBtn);
+
+// ===== окно подтверждения =====
+function askConfirm(){
+  const d=$("dlg");
+  if(!d.showModal)return Promise.resolve(confirm(T("cText")));
+  return new Promise(res=>{
+    let done=false;
+    const fin=v=>{if(done)return;done=true;d.close();res(v)};
+    $("dlgYes").onclick=()=>fin(true);$("dlgNo").onclick=()=>fin(false);
+    d.oncancel=e=>{e.preventDefault();fin(false)};
+    d.onclick=e=>{if(e.target===d)fin(false)};
+    d.showModal();$("dlgNo").focus();
+  });
+}
+
+// ===== офлайн =====
+function netUI(){$("offline").hidden=navigator.onLine}
 
 function start(){
   if(started)return;started=true;
@@ -304,31 +400,37 @@ function start(){
     const out=[];snap.forEach(s=>out.push({id:s.id,d:s.data()}));
     loaded=true;hasMine=out.some(x=>x.id===myId);lastDocs=out;
     $("f").hidden=hasMine;$("done").hidden=!hasMine;
-    render(out);
-  },()=>{clearTimeout(timer);showNotice("nLoad")});
+    render(out);$("list").setAttribute("aria-busy","false");
+    if(!greeted){greeted=true;setTimeout(()=>say(T("pHello"),3200),1200)}
+  },()=>{clearTimeout(timer);$("list").textContent="";showNotice("nLoad")});
 }
 
 async function init(){
   if(!firebaseConfig.apiKey||firebaseConfig.apiKey.indexOf("ВСТАВЬТЕ")===0){
     $("list").textContent="";showNotice("nCfg");return;
   }
+  let auth;
   try{
     const app=initializeApp(firebaseConfig);
-    const auth=getAuth(app);db=getFirestore(app);
+    auth=getAuth(app);
+    try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){db=getFirestore(app)}
     onAuthStateChanged(auth,u=>{if(u){myId=u.uid;start()}});
-    await signInAnonymously(auth);
   }catch(e){
     $("list").textContent="";showNotice("nConn");return;
+  }
+  try{await signInAnonymously(auth)}catch(e){
+    if(!auth.currentUser&&navigator.onLine){$("list").textContent="";showNotice("nConn")}
   }
   $("save").onclick=async()=>{
     const name=$("name").value.trim(),wants=$("wants").value.trim();
     if(!name||!wants){status(T("sFill"),true);return}
     if(!myId||!loaded){status(T("sWait"),true);return}
     if(hasMine){status(T("sHave"),true);return}
-    if(!confirm(T("confirm")))return;
+    if(!navigator.onLine){status(T("sOff"),true);return}
+    if(!(await askConfirm()))return;
     $("save").disabled=true;status(T("saving"));
     try{
-      await setDoc(doc(db,"wishes",myId),{name,wants,links:$("links").value.trim(),no:$("no").value.trim(),created:serverTimestamp()});
+      await Promise.race([setDoc(doc(db,"wishes",myId),{name,wants,links:$("links").value.trim(),no:$("no").value.trim(),created:serverTimestamp()}),new Promise((_,rej)=>setTimeout(()=>rej({code:"timeout"}),15000))]);
       status(T("saved"));say(T("thanks"),4000);
     }catch(e){
       status(e&&e.code==="permission-denied"?T("sHave"):T("sFail"),true);
@@ -346,6 +448,9 @@ $("lightBtn").onclick=()=>setLights($("garland").style.display==="none");
 drawGarland();
 addEventListener("resize",()=>{drawGarland();if(snowOn)sizeSnow()});
 applyLang();
+netUI();
+addEventListener("online",netUI);addEventListener("offline",netUI);
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 init();
 </script>
 </body>
